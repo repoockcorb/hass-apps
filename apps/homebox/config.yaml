@@ -33,7 +33,13 @@ options:
   log_level: info
 
 schema:
+  log_level: list(trace|debug|info|warn|error|fatal)
+  base_url: url?
   allow_registration: bool
   auto_increment_asset_id: bool
-  max_upload_size: int(1,1024)
-  log_level: list(debug|info|warn|error)
+  max_upload_size: int(1,)
+  smtp_host: str?
+  smtp_port: port?
+  smtp_from: email?
+  smtp_user: str?
+  smtp_password: password?
