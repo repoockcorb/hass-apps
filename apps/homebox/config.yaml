@@ -10,7 +10,12 @@ image: ghcr.io/repoockcorb/ha-app-homebox
 startup: application
 boot: auto
 init: false
-ingress: false
+ingress: true
+ingress_port: 7745
+ingress_stream: true
+panel_icon: mdi:package-variant-closed
+panel_title: Homebox
+panel_admin: false
 ports:
   7745/tcp: 7745
 ports_description:
