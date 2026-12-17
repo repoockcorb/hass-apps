@@ -1,6 +1,8 @@
 import json, os, re, subprocess as sp, tempfile, time
 from pathlib import Path
 import yaml
+import traceback
+from contextlib import contextmanager
 ROOT=Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 def run(*args): return sp.check_output(args,text=True).strip()
@@ -8,6 +10,19 @@ def call(*args): sp.run(args,check=True)
 def version(s):
     if not re.fullmatch(r'\d+\.\d+\.\d+',s): raise ValueError(f'Unsupported version {s}')
     return tuple(map(int,s.split('.')))
+@contextmanager
+def test_storage(local, arch, options):
+    volume = run('docker', 'volume', 'create')
+    try:
+        sp.run(['docker', 'run', '--rm', '-i', '--platform', f'linux/{arch}',
+                '--user', '0:0', '--entrypoint', '/bin/sh',
+                '-v', f'{volume}:/data', local, '-c',
+                'chmod 0777 /data && cat > /data/options.json && chmod 0644 /data/options.json'],
+               input=json.dumps(options), text=True, check=True)
+        yield volume
+    finally:
+        call('docker', 'volume', 'rm', volume)
+
 def release(folder):
     meta=json.loads((folder/'upstream.json').read_text());
     if not meta.get('enabled',True): return
@@ -35,13 +50,9 @@ def release(folder):
             local=f'ha-test-{folder.name}:{arch}'
             ha_arch = {'amd64':'amd64','arm64':'aarch64'}[arch]
             call('docker','buildx','build','--platform',f'linux/{arch}','--load','-f',str(df),'-t',local,'--build-arg',f'HA_ARCH={ha_arch}','--build-arg',f'HA_VERSION={target}',*labels,str(folder))
-            with tempfile.TemporaryDirectory() as storage:
-                os.chmod(storage,0o777)
-                options = dict(cfg.get('options') or {})
-                options.update(meta.get('test_options', {}))
-                opts = Path(storage)/'options.json'
-                opts.write_text(json.dumps(options))
-                opts.chmod(0o644)
+            options = dict(cfg.get('options') or {})
+            options.update(meta.get('test_options', {}))
+            with test_storage(local, arch, options) as storage:
                 env = []
                 for key,value in (cfg.get('environment') or {}).items():
                     env += ['-e',f'{key}={str(value).lower() if isinstance(value,bool) else value}']
@@ -83,6 +94,7 @@ def main():
         if not (folder/'upstream.json').exists():continue
         try:release(folder)
         except Exception as e:
+            traceback.print_exc()
             print(f'::error::{folder.name}: {e}',flush=True); failures.append(folder.name)
             if run('git','status','--porcelain'): raise
     if failures: raise SystemExit('Failed: '+', '.join(failures))
