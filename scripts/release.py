@@ -8,8 +8,21 @@ os.chdir(ROOT)
 def run(*args): return sp.check_output(args,text=True).strip()
 def call(*args): sp.run(args,check=True)
 def version(s):
-    if not re.fullmatch(r'\d+\.\d+\.\d+',s): raise ValueError(f'Unsupported version {s}')
-    return tuple(map(int,s.split('.')))
+    match = re.fullmatch(r'(\d+)\.(\d+)\.(\d+)(?:-(\d+))?', s)
+    if not match: raise ValueError(f'Unsupported version {s}')
+    return tuple(int(x or 0) for x in match.groups())
+
+def release_plan(upstream, published, revision):
+    if type(revision) is not int or revision < 0:
+        raise ValueError('revision must be a non-negative integer')
+    base = version(upstream)[:3]
+    if published is not None:
+        current = version(published)
+        if base < current[:3]: return None
+        if base > current[:3]: revision = 0
+        elif revision <= current[3]: return None
+    return (f'{upstream}-{revision}' if revision else upstream, revision)
+
 @contextmanager
 def test_storage(local, arch, options):
     volume = run('docker', 'volume', 'create')
@@ -27,10 +40,13 @@ def release(folder):
     meta=json.loads((folder/'upstream.json').read_text());
     if not meta.get('enabled',True): return
     live=folder/'config.yaml'; pending=folder/'config.pending.yaml'; cfg=yaml.safe_load((live if live.exists() else pending).read_text())
-    tag=run('gh','api',f'repos/{meta["repository"]}/releases/latest','--jq','.tag_name'); target=tag.removeprefix('v'); version(target)
-    if live.exists() and version(target)<=version(str(cfg['version'])): return
+    tag=run('gh','api',f'repos/{meta["repository"]}/releases/latest','--jq','.tag_name'); upstream=tag.removeprefix('v'); version(upstream)
+    if not re.fullmatch(r'\d+\.\d+\.\d+', upstream): raise ValueError(f'Unsupported upstream tag {tag}')
+    plan=release_plan(upstream, str(cfg['version']) if live.exists() else None, meta.get('revision',0))
+    if plan is None: return
+    target, revision=plan
     image=f'ghcr.io/{os.environ["GITHUB_REPOSITORY_OWNER"].lower()}/ha-app-{folder.name}'
-    source=f'{meta["image"]}:{meta["tag_prefix"]}{target}'
+    source=f'{meta["image"]}:{meta["tag_prefix"]}{upstream}'
     dockerfile=folder/'Dockerfile'; original=dockerfile.read_text(); candidate=re.sub(r'^FROM [^\n]+',f'FROM {source}',original,count=1,flags=re.M)
     platforms=[{'amd64':'amd64','aarch64':'arm64'}[a] for a in cfg['arch']]
     # Validate the upstream manifest before spending time building.
@@ -83,8 +99,11 @@ def release(folder):
     # Anonymous pull must work before advertising. Use isolated Docker credentials.
     with tempfile.TemporaryDirectory() as tmp:
         sp.run(['docker','--config',tmp,'manifest','inspect',f'{image}:{target}'],check=True,stdout=sp.DEVNULL)
+    meta['revision']=revision
+    (folder/'upstream.json').write_text(json.dumps(meta,indent=2)+'\n')
     cfg.update(version=target,image=image); live.write_text(yaml.safe_dump(cfg,sort_keys=False)); pending.unlink(missing_ok=True); dockerfile.write_text(candidate)
-    log=folder/'CHANGELOG.md'; log.write_text(f'## {target}\n\n- Update to upstream {tag}.\n\n'+log.read_text())
+    note = f'Wrapper revision {revision} for upstream {tag}' if revision else f'Update to upstream {tag}'
+    log=folder/'CHANGELOG.md'; log.write_text(f'## {target}\n\n- {note}.\n\n'+log.read_text())
     call('git','add',str(folder)); call('git','commit','-m',f'Release {folder.name} {target}'); call('git','push')
     release_tag=f'{folder.name}-v{target}'
     call('gh','release','create',release_tag,'--target',run('git','rev-parse','HEAD'),'--title',f'{cfg["name"]} {target}','--notes',f'Upstream {tag}; image `{image}:{target}`')

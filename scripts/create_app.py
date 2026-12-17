@@ -23,7 +23,7 @@ def main():
     folder=ROOT/'apps'/slug; folder.mkdir(parents=True,exist_ok=False)
     cfg=dict(name=name,version='0.0.0',slug=slug,description=name,url=f'https://github.com/{repo}',arch=arch,startup='application',boot='auto',init=False,ingress=False,ports={f'{port}/tcp':host},webui=f'http://[HOST]:[PORT:{port}]/',backup='cold',options={},schema={})
     (folder/'config.pending.yaml').write_text(yaml.safe_dump(cfg,sort_keys=False))
-    (folder/'upstream.json').write_text(json.dumps(dict(repository=repo,image=image,tag_prefix=prefix,port=port,health_path=health,data_path='/data',enabled=True),indent=2)+'\n')
+    (folder/'upstream.json').write_text(json.dumps(dict(repository=repo,image=image,tag_prefix=prefix,port=port,health_path=health,data_path='/data',revision=0,enabled=True),indent=2)+'\n')
     (folder/'Dockerfile').write_text(f'FROM {image}:placeholder\n'+(f'ENV {envkey}=/data\n' if envkey else ''))
     for f in ['README.md','DOCS.md']:(folder/f).write_text(f'# {name}\n\nUpstream: https://github.com/{repo}\n\nVerify authentication, storage persistence and backups before use.\n')
     (folder/'CHANGELOG.md').write_text('# Changelog\n')
