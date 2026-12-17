@@ -18,20 +18,55 @@ def release(folder):
     source=f'{meta["image"]}:{meta["tag_prefix"]}{target}'
     dockerfile=folder/'Dockerfile'; original=dockerfile.read_text(); candidate=re.sub(r'^FROM [^\n]+',f'FROM {source}',original,count=1,flags=re.M)
     platforms=[{'amd64':'amd64','aarch64':'arm64'}[a] for a in cfg['arch']]
+    # Validate the upstream manifest before spending time building.
+    manifest = json.loads(run('docker','buildx','imagetools','inspect','--raw',source))
+    if 'manifests' in manifest:
+        available = {m.get('platform',{}).get('architecture') for m in manifest['manifests'] if m.get('platform',{}).get('os') == 'linux'}
+        if not set(platforms) <= available:
+            raise RuntimeError(f'{source}: missing architectures {set(platforms)-available}')
+    elif len(platforms) > 1:
+        raise RuntimeError(f'{source}: expected a multi-architecture image')
     with tempfile.TemporaryDirectory() as tmp:
-        df=Path(tmp)/'Dockerfile'; df.write_text(candidate)
+        df=Path(tmp)/'Dockerfile'; df.write_text(candidate + '\nARG TARGETARCH\nARG HA_ARCH\nARG HA_VERSION\nLABEL io.hass.arch="${HA_ARCH}" io.hass.version="${HA_VERSION}" io.hass.type="addon"\n')
+        labels = ['--label', f'io.hass.name={cfg["name"]}', '--label', f'io.hass.description={cfg["description"]}', '--label', f'org.opencontainers.image.source=https://github.com/{os.environ["GITHUB_REPOSITORY"]}']
+        if cfg.get('url'): labels += ['--label', f'io.hass.url={cfg["url"]}']
+        tested = []
         for arch in platforms:
             local=f'ha-test-{folder.name}:{arch}'
-            call('docker','buildx','build','--platform',f'linux/{arch}','--load','-f',str(df),'-t',local,str(folder))
+            ha_arch = {'amd64':'amd64','arm64':'aarch64'}[arch]
+            call('docker','buildx','build','--platform',f'linux/{arch}','--load','-f',str(df),'-t',local,'--build-arg',f'HA_ARCH={ha_arch}','--build-arg',f'HA_VERSION={target}',*labels,str(folder))
             with tempfile.TemporaryDirectory() as storage:
                 os.chmod(storage,0o777)
-                cid=run('docker','run','-d','--platform',f'linux/{arch}','-v',f'{storage}:/data','-p',f'127.0.0.1::{meta["port"]}',local)
+                options = dict(cfg.get('options') or {})
+                options.update(meta.get('test_options', {}))
+                opts = Path(storage)/'options.json'
+                opts.write_text(json.dumps(options))
+                opts.chmod(0o644)
+                env = []
+                for key,value in (cfg.get('environment') or {}).items():
+                    env += ['-e',f'{key}={str(value).lower() if isinstance(value,bool) else value}']
+                cid=run('docker','run','-d','--platform',f'linux/{arch}',*(['--init'] if cfg.get('init',True) else []),*env,'-v',f'{storage}:/data','-p',f'127.0.0.1::{meta["port"]}',local)
                 try:
                     address=run('docker','port',cid,f'{meta["port"]}/tcp').splitlines()[0]
-                    call('curl','--fail','--silent','--show-error','--retry','60','--retry-delay','3','--retry-all-errors',f'http://{address}{meta["health_path"]}')
+                    deadline = time.monotonic() + int(meta.get('health_timeout', 300))
+                    while True:
+                        if run('docker','inspect','-f','{{.State.Running}}',cid) != 'true':
+                            raise RuntimeError(f'{folder.name}/{arch} exited during startup')
+                        result = sp.run(['curl','--silent','--output','/dev/null','--write-out','%{http_code}','--connect-timeout','3','--max-time','10',f'http://{address}{meta["health_path"]}'],capture_output=True,text=True)
+                        if result.returncode == 0 and result.stdout.startswith('2'): break
+                        if time.monotonic() >= deadline: raise RuntimeError(f'{folder.name}/{arch} health check timed out: {result.stdout}')
+                        time.sleep(3)
                 finally:
-                    call('docker','logs',cid); call('docker','rm','-f',cid)
-        call('docker','buildx','build','--platform',','.join('linux/'+a for a in platforms),'--push','-f',str(df),'-t',f'{image}:{target}','--label',f'org.opencontainers.image.source=https://github.com/{os.environ["GITHUB_REPOSITORY"]}',str(folder))
+                    sp.run(['docker','logs','--tail','150',cid]); sp.run(['docker','rm','-f',cid])
+            tested.append((arch,local))
+        # Publish the exact images that passed testing, not a second build.
+        refs = []
+        for arch,local in tested:
+            ref = f'{image}:{target}-{arch}'
+            call('docker','tag',local,ref)
+            call('docker','push',ref)
+            refs.append(ref)
+        call('docker','buildx','imagetools','create','-t',f'{image}:{target}',*refs)
     manifest=json.loads(run('docker','buildx','imagetools','inspect','--raw',f'{image}:{target}'))
     if 'manifests' in manifest and not set(platforms)<= {m.get('platform',{}).get('architecture') for m in manifest['manifests']}: raise RuntimeError('Missing architecture')
     # Anonymous pull must work before advertising. Use isolated Docker credentials.
