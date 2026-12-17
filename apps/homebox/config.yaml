@@ -1,36 +1,39 @@
 name: Homebox
-version: 0.27.1-1
+version: "0.27.1"
 slug: homebox
 description: Home inventory using the official Homebox container
-url: https://github.com/repoockcorb/ha-apps
+url: https://github.com/repoockcorb/hass-apps
+
 arch:
-- amd64
-- aarch64
+  - amd64
+  - aarch64
+
 image: ghcr.io/repoockcorb/ha-app-homebox
+
 startup: application
 boot: auto
 init: false
 ingress: false
+
 ports:
   7745/tcp: 7745
+
 ports_description:
   7745/tcp: Homebox web interface
+
 webui: http://[HOST]:[PORT:7745]/
 watchdog: tcp://[HOST]:[PORT:7745]
+
 backup: cold
+
 options:
   allow_registration: true
   auto_increment_asset_id: true
   max_upload_size: 20
-  ssl: false
-  certfile: fullchain.pem
-  keyfile: privkey.pem
   log_level: info
+
 schema:
   allow_registration: bool
   auto_increment_asset_id: bool
   max_upload_size: int(1,1024)
-  ssl: bool
-  certfile: str
-  keyfile: str
   log_level: list(debug|info|warn|error)
