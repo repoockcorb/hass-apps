@@ -1,0 +1,27 @@
+configuration:
+  allow_registration:
+    name: Allow registration
+    description: >-
+      Allow new users to create accounts. Enable this to
+      create your first account, then disable it to prevent
+      unwanted registrations.
+
+  auto_increment_asset_id:
+    name: Automatic asset IDs
+    description: >-
+      Automatically assign sequential asset IDs to new items.
+
+  max_upload_size:
+    name: Maximum upload size
+    description: >-
+      Maximum individual file attachment size in megabytes.
+
+  log_level:
+    name: Log level
+    description: >-
+      Controls the verbosity of Homebox application logs.
+
+network:
+  7745/tcp: >-
+    Homebox web interface and API. Used for direct access,
+    QR code scanning and reverse proxy connections.
