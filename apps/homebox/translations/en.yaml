@@ -1,27 +1,43 @@
 configuration:
+  log_level:
+    name: Log level
+    description: Controls the verbosity of application logs.
+
+  base_url:
+    name: Base URL
+    description: The external URL used to access Homebox.
+
   allow_registration:
     name: Allow registration
-    description: >-
-      Allow new users to create accounts. Enable this to
-      create your first account, then disable it to prevent
-      unwanted registrations.
+    description: Allow new users to create accounts.
 
   auto_increment_asset_id:
     name: Automatic asset IDs
-    description: >-
-      Automatically assign sequential asset IDs to new items.
+    description: Automatically assign sequential asset IDs.
 
   max_upload_size:
     name: Maximum upload size
-    description: >-
-      Maximum individual file attachment size in megabytes.
+    description: Maximum attachment size in megabytes.
 
-  log_level:
-    name: Log level
-    description: >-
-      Controls the verbosity of Homebox application logs.
+  smtp_host:
+    name: SMTP host
+    description: Hostname of the outgoing mail server.
+
+  smtp_port:
+    name: SMTP port
+    description: Port of the outgoing mail server. Defaults to 587.
+
+  smtp_from:
+    name: SMTP sender
+    description: Email address used to send notifications.
+
+  smtp_user:
+    name: SMTP username
+    description: Username for SMTP authentication.
+
+  smtp_password:
+    name: SMTP password
+    description: Password for SMTP authentication.
 
 network:
-  7745/tcp: >-
-    Homebox web interface and API. Used for direct access,
-    QR code scanning and reverse proxy connections.
+  7745/tcp: Homebox web interface and API.
