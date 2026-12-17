@@ -1,0 +1,5 @@
+# The add-on wraps the official multi-arch TREK image. To upgrade TREK, change
+# the tag here AND the version in config.yaml, then rebuild/update the add-on.
+build_from:
+  amd64: mauriceboe/trek:5.1.3
+  aarch64: mauriceboe/trek:5.1.3
