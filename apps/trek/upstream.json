@@ -1,0 +1,9 @@
+{
+  "repository": "liketrek/TREK",
+  "image": "docker.io/mauriceboe/trek",
+  "tag_prefix": "",
+  "port": 3000,
+  "health_path": "/api/health",
+  "data_path": "/data",
+  "enabled": true
+}
