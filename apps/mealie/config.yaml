@@ -1,11 +1,11 @@
 name: Mealie
-version: "3.33.0"
+version: 3.33.0
 slug: mealie
 description: Recipe management, meal planning and shopping lists
 url: https://github.com/repoockcorb/hass-apps
 arch:
-  - amd64
-  - aarch64
+- amd64
+- aarch64
 image: ghcr.io/repoockcorb/ha-app-mealie
 startup: application
 boot: auto
@@ -19,7 +19,7 @@ webui: http://[HOST]:[PORT:9000]/
 watchdog: tcp://[HOST]:[PORT:9000]
 backup: cold
 options:
-  base_url: ""
+  base_url: ''
   allow_signup: false
 schema:
   base_url: str?
