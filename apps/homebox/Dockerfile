@@ -1,4 +1,4 @@
-FROM ghcr.io/sysadminsmedia/homebox:v0.27.1
+FROM ghcr.io/sysadminsmedia/homebox:0.27.1
 ENV HBOX_OPTIONS_ALLOW_ANALYTICS=false \
     HBOX_LOG_LEVEL=info \
     HBOX_LOG_FORMAT=text \
