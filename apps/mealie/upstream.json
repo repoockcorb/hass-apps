@@ -1,0 +1,10 @@
+{
+  "repository": "mealie-recipes/mealie",
+  "image": "ghcr.io/mealie-recipes/mealie",
+  "tag_prefix": "v",
+  "port": 9000,
+  "health_path": "/api/app/about",
+  "data_path": "/data",
+  "health_timeout": 600,
+  "enabled": true
+}
