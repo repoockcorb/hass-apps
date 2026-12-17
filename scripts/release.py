@@ -104,7 +104,10 @@ def release(folder):
     cfg.update(version=target,image=image); live.write_text(yaml.safe_dump(cfg,sort_keys=False)); pending.unlink(missing_ok=True); dockerfile.write_text(candidate)
     note = f'Wrapper revision {revision} for upstream {tag}' if revision else f'Update to upstream {tag}'
     log=folder/'CHANGELOG.md'; log.write_text(f'## {target}\n\n- {note}.\n\n'+log.read_text())
-    call('git','add',str(folder)); call('git','commit','-m',f'Release {folder.name} {target}'); call('git','push')
+    call('git', 'add', str(folder))
+    call('git', 'commit', '-m', f'Release {folder.name} {target}')
+    call('git', 'pull', '--rebase', 'origin', 'main')
+    call('git', 'push', 'origin', 'main')
     release_tag=f'{folder.name}-v{target}'
     call('gh','release','create',release_tag,'--target',run('git','rev-parse','HEAD'),'--title',f'{cfg["name"]} {target}','--notes',f'Upstream {tag}; image `{image}:{target}`')
 def main():
