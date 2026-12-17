@@ -1,0 +1,41 @@
+name: Tracefinity
+version: 0.11.2
+slug: tracefinity
+description: Generate custom Gridfinity bins from tool photos
+url: https://github.com/repoockcorb/hass-apps
+arch:
+- amd64
+- aarch64
+image: ghcr.io/repoockcorb/ha-app-tracefinity
+startup: application
+boot: manual
+init: false
+ingress: false
+ports:
+  3000/tcp: 3011
+ports_description:
+  3000/tcp: Tracefinity web interface
+webui: http://[HOST]:[PORT:3000]/
+backup: cold
+options:
+  tracers: isnet
+  max_upload_mb: 20
+  max_image_pixels: 64000000
+  stl_generation_concurrency: 1
+  stl_retention_hours: 24
+  auth_cookie_secure: false
+schema:
+  tracers: str
+  max_upload_mb: int(1,20)
+  max_image_pixels: int(1,)
+  stl_generation_concurrency: int(1,)
+  stl_retention_hours: int(0,)
+  auth_cookie_secure: bool
+  google_api_key: password?
+  gemini_image_model: str?
+  replicate_api_token: password?
+  replicate_model: str?
+  replicate_resolution: str?
+  fal_key: password?
+  fal_model: str?
+  fal_operating_resolution: str?

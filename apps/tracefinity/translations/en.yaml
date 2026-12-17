@@ -1,0 +1,46 @@
+configuration:
+  tracers:
+    name: Tracers
+    description: Comma-separated tracing models. Default isnet runs locally; remote
+      models require credentials.
+  max_upload_mb:
+    name: Max upload mb
+    description: Maximum upload size in MB (limited to 20 for this wrapper).
+  max_image_pixels:
+    name: Max image pixels
+    description: Maximum decoded image pixel count.
+  stl_generation_concurrency:
+    name: Stl generation concurrency
+    description: Maximum simultaneous export generation jobs.
+  stl_retention_hours:
+    name: Stl retention hours
+    description: Hours to retain exports; zero retains them indefinitely.
+  auth_cookie_secure:
+    name: Auth cookie secure
+    description: Enable only when accessing through HTTPS.
+  google_api_key:
+    name: Google api key
+    description: Optional upstream GOOGLE_API_KEY setting.
+  gemini_image_model:
+    name: Gemini image model
+    description: Optional upstream GEMINI_IMAGE_MODEL setting.
+  replicate_api_token:
+    name: Replicate api token
+    description: Optional upstream REPLICATE_API_TOKEN setting.
+  replicate_model:
+    name: Replicate model
+    description: Optional upstream REPLICATE_MODEL setting.
+  replicate_resolution:
+    name: Replicate resolution
+    description: Optional upstream REPLICATE_RESOLUTION setting.
+  fal_key:
+    name: Fal key
+    description: Optional upstream FAL_KEY setting.
+  fal_model:
+    name: Fal model
+    description: Optional upstream FAL_MODEL setting.
+  fal_operating_resolution:
+    name: Fal operating resolution
+    description: Optional upstream FAL_OPERATING_RESOLUTION setting.
+network:
+  3000/tcp: Tracefinity web interface

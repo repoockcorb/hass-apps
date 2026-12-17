@@ -1,0 +1,11 @@
+{
+  "repository": "tracefinity/tracefinity",
+  "image": "ghcr.io/tracefinity/tracefinity",
+  "tag_prefix": "",
+  "port": 3000,
+  "health_path": "/",
+  "data_path": "/data",
+  "health_timeout": 900,
+  "revision": 0,
+  "enabled": true
+}
