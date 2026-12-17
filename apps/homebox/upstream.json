@@ -1,1 +1,9 @@
-{"repository":"sysadminsmedia/homebox","image":"ghcr.io/sysadminsmedia/homebox","tag_prefix":"v","port":7745,"health_path":"/","data_path":"/data","enabled":true}
+{
+  "repository": "sysadminsmedia/homebox",
+  "image": "ghcr.io/sysadminsmedia/homebox",
+  "tag_prefix": "",
+  "port": 7745,
+  "health_path": "/",
+  "data_path": "/data",
+  "enabled": true
+}
