@@ -1,3 +1,7 @@
+## 3.33.0-1
+
+- Wrapper revision 1 for upstream v3.33.0.
+
 ## 3.33.0
 
 - Update to upstream v3.33.0.
