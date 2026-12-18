@@ -6,6 +6,6 @@
   "health_path": "/api/app/about",
   "data_path": "/data",
   "health_timeout": 600,
-  "revision": 0,
+  "revision": 1,
   "enabled": true
 }
