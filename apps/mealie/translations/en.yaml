@@ -1,0 +1,88 @@
+configuration:
+  allow_signup:
+    name: Allow registration
+    description: Allow new users to register accounts.
+
+  require_login:
+    name: Require login
+    description: Require authentication to access Mealie.
+
+  log_level:
+    name: Log level
+    description: Set the application logging verbosity.
+
+  base_url:
+    name: Base URL
+    description: External URL used to access Mealie.
+
+  db_engine:
+    name: Database engine
+    description: Select SQLite or an external PostgreSQL database.
+
+  postgres_user:
+    name: PostgreSQL username
+    description: Username for the PostgreSQL database.
+
+  postgres_password:
+    name: PostgreSQL password
+    description: Password for the PostgreSQL database.
+
+  postgres_server:
+    name: PostgreSQL server
+    description: Hostname or IP address of the database server.
+
+  postgres_port:
+    name: PostgreSQL port
+    description: Port of the PostgreSQL database server.
+
+  postgres_db:
+    name: PostgreSQL database
+    description: Name of the PostgreSQL database.
+
+  smtp_host:
+    name: SMTP host
+    description: Hostname of the outgoing email server.
+
+  smtp_port:
+    name: SMTP port
+    description: Port used by the SMTP server.
+
+  smtp_from_name:
+    name: SMTP sender name
+    description: Display name used for outgoing emails.
+
+  smtp_auth_strategy:
+    name: SMTP security
+    description: Encryption strategy used for outgoing emails.
+
+  smtp_from_email:
+    name: SMTP sender email
+    description: Email address used to send notifications.
+
+  smtp_user:
+    name: SMTP username
+    description: Username used to authenticate with the SMTP server.
+
+  smtp_password:
+    name: SMTP password
+    description: Password or application password for SMTP.
+
+  openai_api_key:
+    name: OpenAI API key
+    description: API key used for AI-powered features.
+
+  openai_base_url:
+    name: OpenAI base URL
+    description: Optional URL for an OpenAI-compatible API provider.
+
+  openai_model:
+    name: OpenAI model
+    description: Model used for AI-powered recipe features.
+
+  openai_enable_image_services:
+    name: Enable AI image services
+    description: Enable AI-powered image processing features.
+
+  openai_send_database_data:
+    name: Allow AI database context
+    description: Allow relevant database information to be sent to the configured AI provider.
