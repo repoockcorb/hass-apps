@@ -1,46 +1,90 @@
+
 name: Mealie
 version: 3.33.0.1
 slug: mealie
 description: Recipe management, meal planning and shopping lists
 url: https://github.com/repoockcorb/hass-apps
+
 arch:
-- amd64
-- aarch64
+  - amd64
+  - aarch64
+
 image: ghcr.io/repoockcorb/ha-app-mealie
+
 startup: application
 boot: auto
 init: false
 ingress: false
+
 ports:
   9000/tcp: 9925
+
 ports_description:
   9000/tcp: Mealie web interface
+
 webui: http://[HOST]:[PORT:9000]/
 watchdog: tcp://[HOST]:[PORT:9000]
+
 backup: cold
+
 options:
+  # General
   allow_signup: false
   require_login: true
   log_level: INFO
-  base_url: ''
+  base_url: ""
+
+  # Database
   db_engine: sqlite
   postgres_user: mealie
-  postgres_password: ''
-  postgres_server: ''
+  postgres_password: ""
+  postgres_server: ""
   postgres_port: 5432
   postgres_db: mealie
-  smtp_host: ''
+
+  # Email
+  smtp_host: ""
   smtp_port: 587
   smtp_from_name: Mealie
   smtp_auth_strategy: TLS
-  smtp_from_email: ''
-  smtp_user: ''
-  smtp_password: ''
-  openai_api_key: ''
-  openai_base_url: ''
-  openai_model: ''
+  smtp_from_email: ""
+  smtp_user: ""
+  smtp_password: ""
+
+  # OpenAI
+  openai_api_key: ""
+  openai_base_url: ""
+  openai_model: ""
   openai_enable_image_services: false
   openai_send_database_data: false
+
 schema:
-  base_url: str?
+  # General
   allow_signup: bool
+  require_login: bool
+  log_level: list(DEBUG|INFO|WARNING|ERROR|CRITICAL)
+  base_url: str?
+
+  # Database
+  db_engine: list(sqlite|postgres)
+  postgres_user: str?
+  postgres_password: password?
+  postgres_server: str?
+  postgres_port: port
+  postgres_db: str?
+
+  # Email
+  smtp_host: str?
+  smtp_port: port
+  smtp_from_name: str?
+  smtp_auth_strategy: list(TLS|SSL|NONE)
+  smtp_from_email: str?
+  smtp_user: str?
+  smtp_password: password?
+
+  # OpenAI
+  openai_api_key: password?
+  openai_base_url: str?
+  openai_model: str?
+  openai_enable_image_services: bool
+  openai_send_database_data: bool
